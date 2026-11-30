@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Lost & Found Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- Floating Glass Navigation -->
+    <header class="glass-nav">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <h1>FindIt</h1>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-view="browse">Browse Items</button>
+        <button class="tab-btn" data-view="post">Post Item</button>
+        <button class="tab-btn" data-view="claims">Manage Claims <span id="claim-badge" class="badge">0</span></button>
+      </nav>
+
+      <!-- Auth Area -->
+      <div class="auth-controls">
+        <span id="userGreeting" class="user-pill hidden"></span>
+        <button id="openAuthBtn" class="btn-secondary">Sign In</button>
+        <button id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: BROWSE & SEARCH -->
+    <main id="view-browse" class="view active">
+      <section class="glass-panel search-bar">
+        <input type="text" id="searchInput" placeholder="Search by item, location, or description..." />
+        <select id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="lost">Lost Only</option>
+          <option value="found">Found Only</option>
+        </select>
+        <select id="categoryFilter">
+          <option value="All">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Documents">Documents & IDs</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Other">Other</option>
+        </select>
+      </section>
+
+      <section id="itemsGrid" class="items-grid"></section>
+    </main>
+
+    <!-- VIEW 2: POST LOST / FOUND ITEM -->
+    <main id="view-post" class="view">
+      <section class="glass-panel form-panel">
+        <h2>Report Lost or Found Item</h2>
+        <form id="postForm">
+          <div class="segmented-control">
+            <label>
+              <input type="radio" name="type" value="lost" checked />
+              <span>Lost Item</span>
+            </label>
+            <label>
+              <input type="radio" name="type" value="found" />
+              <span>Found Item</span>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Item Title</label>
+              <input type="text" name="title" required placeholder="e.g., Silver MacBook Air" />
+            </div>
+            <div class="input-group">
+              <label>Category</label>
+              <select name="category" required>
+                <option value="Electronics">Electronics</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Documents">Documents & IDs</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Location</label>
+              <input type="text" name="location" required placeholder="e.g., Building B, Room 204" />
+            </div>
+            <div class="input-group">
+              <label>Date</label>
+              <input type="date" name="date" required />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Description</label>
+            <textarea name="description" rows="3" required placeholder="Include color, brand, or distinguishing marks..."></textarea>
+          </div>
+
+          <div class="input-group">
+            <label>Your Contact Email / Phone</label>
+            <input type="text" id="postContact" name="contact" required placeholder="you@example.com" />
+          </div>
+
+          <div class="input-group">
+            <label>Upload Photo</label>
+            <input type="file" id="imageInput" name="image" accept="image/*" />
+            <div id="imagePreview" class="image-preview hidden"></div>
+          </div>
+
+          <button type="submit" class="btn-primary">Submit Report</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- VIEW 3: MANAGE CLAIMS -->
+    <main id="view-claims" class="view">
+      <section class="glass-panel">
+        <h2>Claim Verification Center</h2>
+        <p class="subtitle">Review ownership proof and approve or reject submitted claims.</p>
+        <div id="claimsList" class="claims-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- AUTH MODAL (LOGIN / REGISTER) -->
+  <div id="authModal" class="modal hidden">
+    <div class="glass-panel modal-content">
+      <button class="close-modal" id="closeAuthModal">&times;</button>
+      <div class="segmented-control" style="margin-top: 10px;">
+        <label>
+          <input type="radio" name="authMode" value="login" checked />
+          <span>Sign In</span>
+        </label>
+        <label>
+          <input type="radio" name="authMode" value="register" />
+          <span>Create Account</span>
+        </label>
+      </div>
+      <p class="subtitle" style="margin-bottom: 14px;">Demo login: <strong>admin@campus.edu</strong> / password: <strong>123</strong></p>
+      <form id="authForm">
+        <div class="input-group hidden" id="nameFieldGroup">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="Alex Johnson" />
+        </div>
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" id="authEmail" required placeholder="admin@campus.edu" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="authPassword" required placeholder="••••••••" />
+        </div>
+        <p id="authError" style="color: var(--accent-red); font-size: 13px; margin-bottom: 10px;"></p>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLAIM MODAL -->
+  <div id="claimModal" class="modal hidden">
+    <div class="glass-panel modal-content">
+      <button class="close-modal" id="closeModal">&times;</button>
+      <h3>Submit Claim Request</h3>
+      <p id="modalItemTitle" class="subtitle"></p>
+      <form id="claimForm">
+        <input type="hidden" id="claimItemId" />
+        <div class="input-group">
+          <label>Your Full Name</label>
+          <input type="text" id="claimantName" required placeholder="Jane Doe" />
+        </div>
+        <div class="input-group">
+          <label>Contact Email / Phone</label>
+          <input type="text" id="claimantContact" required placeholder="jane@example.com" />
+        </div>
+        <div class="input-group">
+          <label>Proof of Ownership / Details</label>
+          <textarea id="claimProof" rows="3" required placeholder="Describe unique details, serial number, or contents to verify ownership..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Send Claim</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
