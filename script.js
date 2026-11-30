@@ -216,19 +216,20 @@ function getSampleArt(title) {
 
 function filterDemoItems() {
   const q = searchInput.value.trim().toLowerCase();
-  const type = typeFilter.value;
-  const cat = categoryFilter.value;
+  const type = typeFilter.value.trim().toLowerCase();
+  const cat = categoryFilter.value.trim().toLowerCase();
 
   return demoItems.filter(item => {
     const matchesSearch = !q ||
       item.title.toLowerCase().includes(q) ||
       item.location.toLowerCase().includes(q) ||
       item.description.toLowerCase().includes(q);
-    const matchesType = !type || type === 'all' || item.type.toLowerCase() === type.toLowerCase();
-    const matchesCat = !cat || cat === 'all' || item.category.toLowerCase() === cat.toLowerCase();
+    const matchesType = !type || type.startsWith('all') || item.type.toLowerCase().includes(type) || type.includes(item.type.toLowerCase());
+    const matchesCat = !cat || cat.startsWith('all') || item.category.toLowerCase() === cat;
     return matchesSearch && matchesType && matchesCat;
   });
 }
+
 
 async function fetchItems() {
   const params = new URLSearchParams({
